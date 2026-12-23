@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="NoiseNode.MainPage"
+             Title="NoiseNode"
+             BackgroundColor="{StaticResource PageBackground}">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,28" Spacing="18">
+            <Label Text="NoiseNode" FontSize="32" FontAttributes="Bold"
+                   TextColor="{StaticResource TextPrimary}" />
+            <Label Text="Аудио и видео — в одном месте"
+                   FontSize="15" TextColor="{StaticResource TextSecondary}" />
+
+            <Border BackgroundColor="{StaticResource PanelBackground}"
+                    Stroke="#383842" StrokeThickness="1" Padding="18">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Медиатека" FontSize="21" FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Label x:Name="LibraryStatus"
+                           Text="Пока нет добавленных файлов"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <Button Text="Добавить файлы" Clicked="OnAddFilesClicked"
+                            BackgroundColor="{StaticResource AccentPurple}"
+                            TextColor="White" CornerRadius="6" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border BackgroundColor="{StaticResource PanelBackground}"
+                    Stroke="#383842" StrokeThickness="1" Padding="18">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="В разработке" FontSize="18" FontAttributes="Bold"
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="Воспроизведение и плейлисты&#10;Редактор аудио и видео&#10;Soundpad и горячие клавиши&#10;Запись и изменение голоса"
+                           TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Начальная версия 0.1.0"
+                   FontSize="12" TextColor="{StaticResource TextSecondary}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
