@@ -20,20 +20,22 @@ jobs:
         run: |
           Invoke-WebRequest -Uri "https://github.com/blank00shell/NoiseNode/archive/refs/heads/main.zip" -OutFile source.zip
           Expand-Archive -Path source.zip -DestinationPath .
-          Rename-Item NoiseNode-main NoiseNode
+          $project = Get-ChildItem -Path . -Recurse -Filter NoiseNode.csproj | Select-Object -First 1
+          if (-not $project) { throw "NoiseNode.csproj was not found in the source archive." }
+          "PROJECT_PATH=$($project.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Install .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Install MAUI Windows workload
-        run: dotnet workload install maui-windows
+      - name: Restore MAUI workloads
+        run: dotnet workload restore "$env:PROJECT_PATH"
       - name: Publish Windows app
-        run: dotnet publish NoiseNode/NoiseNode.csproj -f net10.0-windows10.0.19041.0 -c Release -p:WindowsPackageType=None -p:RuntimeIdentifier=win10-x64
+        run: dotnet publish "$env:PROJECT_PATH" -f net10.0-windows10.0.19041.0 -c Release -p:WindowsPackageType=None -p:RuntimeIdentifier=win10-x64 -o "$env:GITHUB_WORKSPACE/publish/windows"
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: NoiseNode-Windows-x64
-          path: NoiseNode/bin/Release/net10.0-windows10.0.19041.0/win10-x64/publish/
+          path: publish/windows/
           if-no-files-found: error
           retention-days: 14
 
@@ -42,10 +44,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download source archive
+        shell: bash
         run: |
-          curl -L "https://github.com/blank00shell/NoiseNode/archive/refs/heads/main.zip" -o source.zip
-          unzip source.zip
-          mv NoiseNode-main NoiseNode
+          curl -fL "https://github.com/blank00shell/NoiseNode/archive/refs/heads/main.zip" -o source.zip
+          unzip -q source.zip
+          PROJECT_PATH="$(find . -type f -name NoiseNode.csproj -print -quit)"
+          if [ -z "$PROJECT_PATH" ]; then
+            echo "NoiseNode.csproj was not found in the source archive."
+            exit 1
+          fi
+          echo "PROJECT_PATH=$PROJECT_PATH" >> "$GITHUB_ENV"
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -55,14 +63,14 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Install MAUI Android workload
-        run: dotnet workload install maui-android
+      - name: Restore MAUI workloads
+        run: dotnet workload restore "$PROJECT_PATH"
       - name: Publish Android APK
-        run: dotnet publish NoiseNode/NoiseNode.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+        run: dotnet publish "$PROJECT_PATH" -f net10.0-android -c Release -p:AndroidPackageFormat=apk -o "$GITHUB_WORKSPACE/publish/android"
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: NoiseNode-Android-APK
-          path: NoiseNode/bin/Release/net10.0-android/publish/*.apk
+          path: publish/android/*.apk
           if-no-files-found: error
           retention-days: 14
