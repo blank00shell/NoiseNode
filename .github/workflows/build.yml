@@ -28,12 +28,12 @@ jobs:
       - name: Install MAUI Windows workload
         run: dotnet workload install maui-windows
       - name: Publish Windows app
-        run: dotnet publish NoiseNode/NoiseNode/NoiseNode.csproj -f net10.0-windows10.0.19041.0 -c Release -p:WindowsPackageType=None -p:RuntimeIdentifier=win10-x64
+        run: dotnet publish NoiseNode/NoiseNode.csproj -f net10.0-windows10.0.19041.0 -c Release -p:WindowsPackageType=None -p:RuntimeIdentifier=win10-x64
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
           name: NoiseNode-Windows-x64
-          path: NoiseNode/NoiseNode/bin/Release/net10.0-windows10.0.19041.0/win10-x64/publish/
+          path: NoiseNode/bin/Release/net10.0-windows10.0.19041.0/win10-x64/publish/
           if-no-files-found: error
           retention-days: 14
 
@@ -58,11 +58,11 @@ jobs:
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
       - name: Publish Android APK
-        run: dotnet publish NoiseNode/NoiseNode/NoiseNode.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+        run: dotnet publish NoiseNode/NoiseNode.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: NoiseNode-Android-APK
-          path: NoiseNode/NoiseNode/bin/Release/net10.0-android/publish/*.apk
+          path: NoiseNode/bin/Release/net10.0-android/publish/*.apk
           if-no-files-found: error
           retention-days: 14
