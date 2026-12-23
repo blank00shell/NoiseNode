@@ -15,10 +15,12 @@ jobs:
     name: Windows x64
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download source archive
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/blank00shell/NoiseNode/archive/refs/heads/main.zip" -OutFile source.zip
+          Expand-Archive -Path source.zip -DestinationPath .
+          Rename-Item NoiseNode-main NoiseNode
       - name: Install .NET 10
         uses: actions/setup-dotnet@v4
         with:
@@ -39,8 +41,11 @@ jobs:
     name: Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Download source archive
+        run: |
+          curl -L "https://github.com/blank00shell/NoiseNode/archive/refs/heads/main.zip" -o source.zip
+          unzip source.zip
+          mv NoiseNode-main NoiseNode
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
